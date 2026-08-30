@@ -270,6 +270,70 @@ That's it. Go run some qubits.
 
 ---
 
+## Common runtime errors (after roles are set)
+
+### `EndpointConnectionError: Could not connect to the endpoint URL: "https://amazon-braket-...s3.amazonaws.com/tasks/<id>/results.json"`
+
+This looks scary and usually shows up **three times in a row**. Breathe — it is almost always **not** a real failure.
+
+Read it closely: it says it could not **connect to the S3 endpoint**. That is a **network** problem on the machine running the SDK (DNS, VPN, proxy, dropped connection), **not** a permissions problem and **not** a Braket problem. If it were IAM you'd see `AccessDenied`; if the bucket were missing you'd see `NoSuchBucket`.
+
+What actually happened: your task **completed**, the `results.json` was **written to S3**, and the SDK just couldn't download it at that moment. The three repeated errors are the SDK's automatic retries all hitting the same momentary gap — one problem, not three.
+
+**Step 1 — confirm the task really finished (it probably did):**
+
+```bash
+aws braket get-quantum-task \
+  --quantum-task-arn arn:aws:braket:us-east-1:123456789012:quantum-task/<TASK_ID> \
+  --region us-east-1 \
+  --query "{Status:status,Bucket:outputS3Bucket,Key:outputS3Directory}"
+```
+
+If `Status` is `COMPLETED`, the result is safe in S3.
+
+**Step 2 — grab the result directly from S3 (bypasses the SDK):**
+
+```bash
+# check it exists
+aws s3 ls s3://amazon-braket-us-east-1-123456789012/tasks/<TASK_ID>/ --region us-east-1
+
+# print it
+aws s3 cp s3://amazon-braket-us-east-1-123456789012/tasks/<TASK_ID>/results.json - --region us-east-1
+```
+
+The interesting part of `results.json` is `measurementProbabilities`, e.g.:
+
+```json
+{
+  "measurementProbabilities": { "00": 0.585, "11": 0.405, "10": 0.01 },
+  "measuredQubits": [0, 1]
+}
+```
+
+(That example is a Bell state on real hardware — the noise/leakage into `10` is expected on a QPU.)
+
+**Step 3 — re-fetch in the SDK without resubmitting.** You do **not** re-run the circuit. Reload the finished task by ARN and it re-downloads from S3:
+
+```python
+from braket.aws import AwsQuantumTask
+task = AwsQuantumTask(arn="arn:aws:braket:us-east-1:123456789012:quantum-task/<TASK_ID>")
+result = task.result()                     # re-fetches results.json
+print(result.measurement_probabilities)
+```
+
+**Step 4 — if it keeps happening**, the SDK machine has a real networking issue. Test S3 reachability **from that same machine**:
+
+```bash
+curl -I https://amazon-braket-us-east-1-123456789012.s3.amazonaws.com   # any HTTP reply (even 403) means reachable
+nslookup amazon-braket-us-east-1-123456789012.s3.amazonaws.com          # should resolve to an IP
+```
+
+If those hang or fail to resolve, fix DNS / VPN / proxy on that box — nothing is wrong in AWS. Running from **CloudShell** sidesteps it entirely, since CloudShell has clean AWS network access.
+
+> Key takeaway: `EndpointConnectionError` = "my computer couldn't reach S3 right now," not "my job failed." Check the task status first, pull results from S3 directly, and only chase networking if it repeats.
+
+---
+
 ## Quick reference card
 
 ```
