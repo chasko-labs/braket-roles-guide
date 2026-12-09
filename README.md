@@ -1,5 +1,7 @@
 # Amazon Braket Getting Started — a workshop companion
 
+Contributor rules and the command list: [CONTRIBUTING.md](CONTRIBUTING.md).
+
 A friendly, example-heavy companion for the [Amazon Braket Getting Started](https://skillbuilder.aws/learning-plan/EH35DWGU3R/amazon-braket--knowledge-badge-readiness-path-includes-labs) course. It walks the whole experience: enable Braket, set up permissions, run your first circuit on a simulator and on real quantum hardware, read your results, and — the part everyone forgets — **find and shut down what's still running so you stop paying for it.**
 
 You do not need to be an AWS expert. Every step has copy-paste examples in three flavors:
