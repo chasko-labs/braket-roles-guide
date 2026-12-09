@@ -77,16 +77,16 @@ the same in every repo, for people and agents:
 
 ## commands for this repo
 
-- deploy step in the README, run it only when the task says deploy: `aws iam create-service-linked-role --aws-service-name braket.amazonaws.com --region us-east-1` (README.md:61)
-- deploy step in the README, run it only when the task says deploy: `aws iam create-role --role-name AmazonBraketServiceSageMakerNotebookRole --path /service-role/ --assume-role-policy-document file:///tmp/nb-trust.json` (README.md:105)
-- deploy step in the README, run it only when the task says deploy: `aws iam attach-role-policy --role-name AmazonBraketServiceSageMakerNotebookRole --policy-arn arn:aws:iam::aws:policy/AmazonBraketFullAccess` (README.md:107)
-- deploy step in the README, run it only when the task says deploy: `aws iam create-role --role-name AmazonBraketJobsExecutionRole --path /service-role/ --assume-role-policy-document file:///tmp/job-trust.json` (README.md:109)
-- deploy step in the README, run it only when the task says deploy: `aws iam attach-role-policy --role-name AmazonBraketJobsExecutionRole --policy-arn arn:aws:iam::aws:policy/AmazonBraketJobsExecutionPolicy` (README.md:111)
-- deploy step in the README, run it only when the task says deploy: `aws iam create-role --role-name AmazonBraketServiceSageMakerNotebookRole --path /service-role/ --assume-role-policy-document file://notebook-trust.json` (README.md:134)
-- deploy step in the README, run it only when the task says deploy: `aws iam create-role --role-name AmazonBraketJobsExecutionRole --path /service-role/ --assume-role-policy-document file://jobs-trust.json` (README.md:156)
+- may change a live system, documented in the README; run it only when the task asks for that change: `aws iam create-service-linked-role --aws-service-name braket.amazonaws.com --region us-east-1` (README.md:61)
+- may change a live system, documented in the README; run it only when the task asks for that change: `aws iam create-role --role-name AmazonBraketServiceSageMakerNotebookRole --path /service-role/ --assume-role-policy-document file:///tmp/nb-trust.json` (README.md:105)
+- may change a live system, documented in the README; run it only when the task asks for that change: `aws iam attach-role-policy --role-name AmazonBraketServiceSageMakerNotebookRole --policy-arn arn:aws:iam::aws:policy/AmazonBraketFullAccess` (README.md:107)
+- may change a live system, documented in the README; run it only when the task asks for that change: `aws iam create-role --role-name AmazonBraketJobsExecutionRole --path /service-role/ --assume-role-policy-document file:///tmp/job-trust.json` (README.md:109)
+- may change a live system, documented in the README; run it only when the task asks for that change: `aws iam attach-role-policy --role-name AmazonBraketJobsExecutionRole --policy-arn arn:aws:iam::aws:policy/AmazonBraketJobsExecutionPolicy` (README.md:111)
+- may change a live system, documented in the README; run it only when the task asks for that change: `aws iam create-role --role-name AmazonBraketServiceSageMakerNotebookRole --path /service-role/ --assume-role-policy-document file://notebook-trust.json` (README.md:134)
+- may change a live system, documented in the README; run it only when the task asks for that change: `aws iam create-role --role-name AmazonBraketJobsExecutionRole --path /service-role/ --assume-role-policy-document file://jobs-trust.json` (README.md:156)
 - documented in the README, run it when the task needs it: `aws iam get-role --role-name AmazonBraketServiceSageMakerNotebookRole --query "Role.{Arn:Arn,Path:Path}"` (README.md:169)
 - documented in the README, run it when the task needs it: `aws iam get-role --role-name AmazonBraketJobsExecutionRole --query "Role.{Arn:Arn,Path:Path}"` (README.md:170)
-- deploy step in the README, run it only when the task says deploy: `aws iam detach-role-policy --role-name AmazonBraketServiceSageMakerNotebookRole --policy-arn arn:aws:iam::aws:policy/AmazonBraketFullAccess` (README.md:176)
+- may change a live system, documented in the README; run it only when the task asks for that change: `aws iam detach-role-policy --role-name AmazonBraketServiceSageMakerNotebookRole --policy-arn arn:aws:iam::aws:policy/AmazonBraketFullAccess` (README.md:176)
 - destructive, documented in the README; run it only when the task says tear down or power down: `aws iam delete-role --role-name AmazonBraketServiceSageMakerNotebookRole` (README.md:178)
 - documented in the README, run it when the task needs it: `aws braket search-devices --filters '[]' --region us-east-1 --query "devices[].{Name:deviceName,Status:deviceStatus,Arn:deviceArn}" --output table` (README.md:201)
 - the README and other docs in this repo may name more commands than this list. read the section that matches the task before running one
